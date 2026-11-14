@@ -24,7 +24,7 @@ plt.show()
 
 plt.figure(figsize=(10, 4))
 plt.plot(df['Tamano'], df['ListPlanSemestres'], marker='o', label='Semestres ListPlan', color='crimson')
-plt.plot(df['Tamano'], df['HeapPlanSemestres'], marker='s', label='Semestres HeapPlan', color='dodgerblue')
+plt.plot(df['Tamano'], df['HeapPlanSemestres'], marker='^', linestyle='--',label='Semestres HeapPlan', color='dodgerblue', alpha=0.8)
 plt.xlabel('Numero de Materias (n)')
 plt.ylabel('Cantidad de Semestres')
 plt.title('Comparacion de Semestres Requeridos')
