@@ -28,7 +28,8 @@ public class HashCourse {
 	}
 
 	private static int[] parseIds(String ids) {
-		return ids.isEmpty() ? new int[0] : java.util.Arrays.stream(ids.split(",")).mapToInt(Integer::parseInt).toArray();
+		return ids.isEmpty() ? new int[0]
+				: java.util.Arrays.stream(ids.split(",")).mapToInt(Integer::parseInt).toArray();
 	}
 
 	final int id;

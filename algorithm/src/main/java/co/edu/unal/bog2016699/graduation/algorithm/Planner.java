@@ -161,7 +161,8 @@ public class Planner {
 		return semestres;
 	}
 
-	public static DynamicArray<DynamicArray<HashCourse>> planHashCandidateHeap(HashPlan plan, int totalMaterias, int maxCredits) {
+	public static DynamicArray<DynamicArray<HashCourse>> planHashCandidateHeap(HashPlan plan, int totalMaterias,
+			int maxCredits) {
 		DynamicArray<DynamicArray<HashCourse>> semestres = new DynamicArray<>();
 		int materiasPlanificadas = 0;
 
