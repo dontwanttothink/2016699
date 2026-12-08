@@ -98,6 +98,7 @@ public class HashSet<T> implements Iterable<T> {
 		for (int i = 0; i < bucket.size(); ++i) {
 			if (bucket.get(i).equals(value)) {
 				bucket.removeBySwapping(i);
+				--size;
 				return;
 			}
 		}
@@ -117,6 +118,10 @@ public class HashSet<T> implements Iterable<T> {
 			}
 		}
 		return false;
+	}
+
+	public int size() {
+		return size;
 	}
 
 	@Override
