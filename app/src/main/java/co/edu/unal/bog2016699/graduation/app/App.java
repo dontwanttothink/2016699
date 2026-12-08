@@ -151,7 +151,7 @@ public class App {
 				plan.agregarRaiz(course);
 			}
 		}
-		printHashSemesters(Planner.planHashCandidateHeap(plan, courses.length, maxCredits));
+		printHashSemesters(Planner.planHashCandidateHeap(plan, courses.length, maxCredits, verbose));
 	}
 
 	private static void usage() {

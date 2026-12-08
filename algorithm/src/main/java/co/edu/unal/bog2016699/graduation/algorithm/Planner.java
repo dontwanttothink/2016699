@@ -162,7 +162,7 @@ public class Planner {
 	}
 
 	public static DynamicArray<DynamicArray<HashCourse>> planHashCandidateHeap(HashPlan plan, int totalMaterias,
-			int maxCredits) {
+			int maxCredits, boolean verbose) {
 		DynamicArray<DynamicArray<HashCourse>> semestres = new DynamicArray<>();
 		int materiasPlanificadas = 0;
 
@@ -170,7 +170,7 @@ public class Planner {
 			DynamicArray<HashCourse> semestreActual = new DynamicArray<>();
 			int creditosUsados = 0;
 
-			HashHeapPlan candidatas = new HashHeapPlan();
+			HashHeapPlan candidatas = new HashHeapPlan(verbose);
 			for (HashCourse raiz : plan.getRoots()) {
 				candidatas.put(raiz);
 			}

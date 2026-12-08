@@ -73,7 +73,9 @@ public class ListPlan {
 		for (Course root : roots) {
 			collectEdges(root, visited, edges);
 		}
-		return edges.stream().collect(Collectors.joining(" "));
+		String nodes = visited.stream().map(course -> course.id).sorted().map(String::valueOf)
+				.collect(Collectors.joining(" "));
+		return edges.stream().collect(Collectors.joining(" ")) + "\n" + nodes;
 	}
 
 	private void lookingGlass() {

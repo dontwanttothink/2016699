@@ -1,6 +1,7 @@
 package co.edu.unal.bog2016699.graduation.structures;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -76,7 +77,13 @@ public class HashPlan {
 		for (HashCourse root : roots) {
 			collectEdges(root, visited, edges);
 		}
-		return edges.stream().collect(Collectors.joining(" "));
+		List<Integer> nodes = new ArrayList<>();
+		for (HashCourse course : visited) {
+			nodes.add(course.id);
+		}
+		Collections.sort(nodes);
+		return edges.stream().collect(Collectors.joining(" ")) + "\n"
+				+ nodes.stream().map(String::valueOf).collect(Collectors.joining(" "));
 	}
 
 	private void lookingGlass() {
