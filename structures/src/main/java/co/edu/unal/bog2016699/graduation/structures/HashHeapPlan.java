@@ -8,10 +8,10 @@ import java.util.NoSuchElementException;
  */
 public class HashHeapPlan {
 	private static final class CourseIndexRecord {
-		Course course;
+		HashCourse course;
 		int index;
 
-		CourseIndexRecord(Course course, int index) {
+		CourseIndexRecord(HashCourse course, int index) {
 			this.course = course;
 			this.index = index;
 		}
@@ -24,7 +24,7 @@ public class HashHeapPlan {
 
 	private final HashMap<CourseIndexRecord> indices;
 	private final boolean verbose;
-	private DynamicArray<Course> heap;
+	private DynamicArray<HashCourse> heap;
 	private int size;
 
 	public HashHeapPlan() {
@@ -51,7 +51,7 @@ public class HashHeapPlan {
 	}
 
 	private void swap(int i, int j) {
-		Course temp = heap.get(i);
+		HashCourse temp = heap.get(i);
 		heap.set(i, heap.get(j));
 		indices.get(heap.get(j).id).index = i;
 		heap.set(j, temp);
@@ -79,7 +79,7 @@ public class HashHeapPlan {
 		}
 	}
 
-	public void put(Course materia) {
+	public void put(HashCourse materia) {
 		if (indices.exists(materia.id)) {
 			throw new IllegalArgumentException("course " + materia.id + " is already in the heap");
 		}
@@ -90,15 +90,15 @@ public class HashHeapPlan {
 		lookingGlass();
 	}
 
-	public Course peek() {
+	public HashCourse peek() {
 		if (size == 0) {
 			throw new NoSuchElementException();
 		}
 		return heap.get(0);
 	}
 
-	public Course extractMax() {
-		Course max = peek();
+	public HashCourse extractMax() {
+		HashCourse max = peek();
 		swap(0, size - 1);
 		indices.delete(heap.getLast().id);
 		heap.remove(size - 1);
@@ -111,7 +111,7 @@ public class HashHeapPlan {
 		return max;
 	}
 
-	public void notifyPriorityChanged(Course materia) {
+	public void notifyPriorityChanged(HashCourse materia) {
 		CourseIndexRecord record = indices.maybeGet(materia.id);
 		if (record == null) {
 			return;
@@ -121,15 +121,15 @@ public class HashHeapPlan {
 		lookingGlass();
 	}
 
-	public Course extractMaxAvailableGivenMaximumCredits(int credits) {
-		DynamicArray<Course> removed = new DynamicArray<>();
+	public HashCourse extractMaxAvailableGivenMaximumCredits(int credits) {
+		DynamicArray<HashCourse> removed = new DynamicArray<>();
 
 		while (size > 0 && peek().isAvailable() && peek().credits > credits) {
-			Course r = extractMax();
+			HashCourse r = extractMax();
 			removed.add(r);
 		}
 
-		Course out = null;
+		HashCourse out = null;
 		if (size > 0 && peek().isAvailable()) {
 			out = extractMax();
 		}
