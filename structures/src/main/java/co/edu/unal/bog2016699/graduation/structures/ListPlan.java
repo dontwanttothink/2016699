@@ -28,7 +28,7 @@ public class ListPlan {
 	}
 
 	public void eliminar(Course materia) {
-		if (roots.contains(materia)) {
+		if (materia.prerequisites.isEmpty()) {
 			for (Course dependiente : materia.dependents) {
 				dependiente.prerequisites.remove(materia);
 				if (dependiente.prerequisites.size() == 0) {
