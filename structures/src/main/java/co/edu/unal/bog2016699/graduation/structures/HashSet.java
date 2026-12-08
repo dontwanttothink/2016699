@@ -57,7 +57,7 @@ public class HashSet<T> implements Iterable<T> {
 			}
 
 			for (T value : bucket) {
-				insert(value);
+				place(value);
 			}
 		}
 	}
@@ -77,14 +77,18 @@ public class HashSet<T> implements Iterable<T> {
 			return;
 		}
 
+		place(value);
+		resizeIfNecessary();
+		lookingGlass();
+	}
+
+	private void place(T value) {
 		int bucketIdx = hash(value);
 		if (table[bucketIdx] == null) {
 			table[bucketIdx] = new DynamicArray<T>();
 		}
 		table[bucketIdx].add(value);
 		++size;
-		resizeIfNecessary();
-		lookingGlass();
 	}
 
 	public void delete(T value) {
@@ -99,6 +103,7 @@ public class HashSet<T> implements Iterable<T> {
 			if (bucket.get(i).equals(value)) {
 				bucket.removeBySwapping(i);
 				--size;
+				lookingGlass();
 				return;
 			}
 		}

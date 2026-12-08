@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class HashPlan {
-	private final HashSet<HashCourse> roots = new HashSet<>(course -> course.id);
+	private final HashSet<HashCourse> roots;
 	private final boolean verbose;
 
 	public HashPlan() {
@@ -15,6 +15,7 @@ public class HashPlan {
 
 	public HashPlan(boolean verbose) {
 		this.verbose = verbose;
+		this.roots = new HashSet<>(course -> course.id, verbose);
 	}
 
 	public List<HashCourse> getRoots() {

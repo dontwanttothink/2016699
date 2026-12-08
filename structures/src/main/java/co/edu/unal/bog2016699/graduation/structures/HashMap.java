@@ -53,7 +53,7 @@ public class HashMap<T> {
 			}
 
 			for (Entry<T> entry : bucket) {
-				insert(entry.key, entry.value);
+				place(entry.key, entry.value);
 			}
 		}
 	}
@@ -63,20 +63,24 @@ public class HashMap<T> {
 	}
 
 	public void insert(int key, T value) {
-		int bucketIdx = hash(key);
 		Entry<T> existing = maybeGetEntry(key);
 		if (existing != null) {
 			existing.value = value;
 			return;
 		}
 
+		place(key, value);
+		resizeIfNecessary();
+		lookingGlass();
+	}
+
+	private void place(int key, T value) {
+		int bucketIdx = hash(key);
 		if (table[bucketIdx] == null) {
 			table[bucketIdx] = new DynamicArray<Entry<T>>();
 		}
 		table[bucketIdx].add(new Entry<T>(key, value));
 		++size;
-		resizeIfNecessary();
-		lookingGlass();
 	}
 
 	public void delete(int key) {
@@ -91,6 +95,7 @@ public class HashMap<T> {
 			Entry<T> entry = bucket.get(i);
 			if (entry.key == key) {
 				bucket.removeBySwapping(i);
+				lookingGlass();
 				return;
 			}
 		}
