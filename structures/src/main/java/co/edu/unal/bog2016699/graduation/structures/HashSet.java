@@ -76,6 +76,9 @@ public class HashSet<T> {
 		}
 
 		int bucketIdx = hash(value);
+		if (table[bucketIdx] == null) {
+			table[bucketIdx] = new DynamicArray<T>();
+		}
 		table[bucketIdx].add(value);
 		++size;
 		resizeIfNecessary();
