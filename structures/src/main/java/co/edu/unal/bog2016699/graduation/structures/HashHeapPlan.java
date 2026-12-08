@@ -2,6 +2,10 @@ package co.edu.unal.bog2016699.graduation.structures;
 
 import java.util.NoSuchElementException;
 
+/**
+ * Idéntico a {@link HeapPlan}, pero usando un {@link HashMap} en vez de un
+ * {@link AVLTree} para mantenerse al tanto de los índices de un curso dado.
+ */
 public class HashHeapPlan {
 	private static final class CourseIndexRecord {
 		Course course;
