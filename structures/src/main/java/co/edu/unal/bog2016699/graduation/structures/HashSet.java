@@ -1,0 +1,135 @@
+package co.edu.unal.bog2016699.graduation.structures;
+
+import static java.util.Objects.requireNonNull;
+
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.ToIntFunction;
+
+public class HashSet<T> {
+	int a;
+	int b;
+
+	static int PRIME = 1000000009;
+
+	int size = 0;
+	ToIntFunction<T> keyOfFunction;
+
+	private final boolean verbose;
+
+	private DynamicArray<T>[] table;
+
+	public HashSet(ToIntFunction<T> keyOf) {
+		this(keyOf, false);
+	}
+
+	public HashSet(ToIntFunction<T> keyOf, boolean verbose) {
+		this.keyOfFunction = keyOf;
+		this.verbose = verbose;
+		initializeHashing(2);
+	}
+
+	private int keyOf(T value) {
+		return keyOfFunction.applyAsInt(value);
+	}
+
+	@SuppressWarnings("unchecked")
+	private void initializeHashing(int tableSize) {
+		a = ThreadLocalRandom.current().nextInt(1, PRIME);
+		b = ThreadLocalRandom.current().nextInt(PRIME);
+		table = (DynamicArray<T>[]) new DynamicArray[tableSize];
+		size = 0;
+	}
+
+	private void resizeIfNecessary() {
+		double loadFactor = (double) size / table.length;
+		if (loadFactor < 0.9) {
+			return;
+		}
+
+		DynamicArray<T>[] oldTable = table;
+		initializeHashing(table.length * 2);
+
+		for (DynamicArray<T> bucket : oldTable) {
+			if (bucket == null) {
+				continue;
+			}
+
+			for (T value : bucket) {
+				insert(value);
+			}
+		}
+	}
+
+	private int hash(int key) {
+		return Math.floorMod(((long) a * key + b), PRIME) % table.length;
+	}
+
+	private int hash(T value) {
+		return hash(keyOf(value));
+	}
+
+	public void insert(T value) {
+		requireNonNull(value);
+
+		if (exists(value)) {
+			return;
+		}
+
+		int bucketIdx = hash(value);
+		table[bucketIdx].add(value);
+		++size;
+		resizeIfNecessary();
+		lookingGlass();
+	}
+
+	public void delete(T value) {
+		int bucketIdx = hash(value);
+		DynamicArray<T> bucket = table[bucketIdx];
+
+		if (bucket == null) {
+			return;
+		}
+
+		for (int i = 0; i < bucket.size(); ++i) {
+			if (bucket.get(i).equals(value)) {
+				bucket.removeBySwapping(i);
+				return;
+			}
+		}
+	}
+
+	public boolean exists(T value) {
+		requireNonNull(value);
+
+		DynamicArray<T> bucket = table[hash(value)];
+		if (bucket == null) {
+			return false;
+		}
+
+		for (T item : bucket) {
+			if (value.equals(item)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void lookingGlass() {
+		if (!verbose) {
+			return;
+		}
+
+		IO.println("Estado del HashSet:");
+		for (DynamicArray<T> bucket : table) {
+			if (bucket == null) {
+				IO.println("null");
+				continue;
+			}
+
+			for (T value : bucket) {
+				IO.print(keyOf(value) + " ");
+			}
+			IO.println();
+		}
+	}
+}
