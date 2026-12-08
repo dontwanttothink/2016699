@@ -1,6 +1,36 @@
 package co.edu.unal.bog2016699.graduation.structures;
 
 public class HashCourse {
+	public static HashCourse[] from(String serialized) {
+		String[][] rows = serialized.lines()
+				.filter(line -> !line.isBlank())
+				.map(line -> line.split("\\$", -1))
+				.toArray(String[][]::new);
+
+		HashCourse[] courses = new HashCourse[rows.length];
+		HashMap<HashCourse> byId = new HashMap<HashCourse>(false);
+		for (int i = 0; i < rows.length; i++) {
+			courses[i] = new HashCourse(Integer.parseInt(rows[i][0]), rows[i][2], Integer.parseInt(rows[i][1]));
+			byId.insert(courses[i].id, courses[i]);
+		}
+
+		for (int i = 0; i < rows.length; i++) {
+			HashCourse course = courses[i];
+			for (int id : parseIds(rows[i][3])) {
+				course.addDependent(byId.get(id));
+			}
+			for (int id : parseIds(rows[i][4])) {
+				byId.get(id).addDependent(course);
+			}
+		}
+
+		return courses;
+	}
+
+	private static int[] parseIds(String ids) {
+		return ids.isEmpty() ? new int[0] : java.util.Arrays.stream(ids.split(",")).mapToInt(Integer::parseInt).toArray();
+	}
+
 	final int id;
 	final int credits;
 	final String nombre;
