@@ -68,10 +68,11 @@ public class HashMap<T> {
 		if (existing != null) {
 			existing.value = value;
 			return;
-		} else {
-			table[bucketIdx] = new DynamicArray<Entry<T>>();
 		}
 
+		if (table[bucketIdx] == null) {
+			table[bucketIdx] = new DynamicArray<Entry<T>>();
+		}
 		table[bucketIdx].add(new Entry<T>(key, value));
 		++size;
 		resizeIfNecessary();
