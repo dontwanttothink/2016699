@@ -1,6 +1,6 @@
 package co.edu.unal.bog2016699.graduation.structures;
 
-public class HashCourse {
+public class HashCourse implements PrioritizedCourse<HashCourse> {
 	public static HashCourse[] from(String serialized) {
 		String[][] rows = serialized.lines()
 				.filter(line -> !line.isBlank())

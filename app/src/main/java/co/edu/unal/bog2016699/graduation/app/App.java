@@ -114,7 +114,7 @@ public class App {
 
 	static void heapPlanner(String input, boolean verbose, int maxCredits) {
 		Course[] courses = Course.from(input);
-		HeapPlan plan = new HeapPlan(verbose, 0);
+		HeapPlan plan = new HeapPlan(verbose);
 
 		for (Course course : courses) {
 			plan.put(course);

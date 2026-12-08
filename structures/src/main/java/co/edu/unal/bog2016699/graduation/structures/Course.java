@@ -2,7 +2,7 @@ package co.edu.unal.bog2016699.graduation.structures;
 
 import java.util.Arrays;
 
-public class Course {
+public class Course implements PrioritizedCourse<Course> {
 	int id;
 	int credits;
 	String nombre;

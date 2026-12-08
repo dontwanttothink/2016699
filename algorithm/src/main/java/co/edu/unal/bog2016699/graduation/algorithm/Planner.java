@@ -1,6 +1,7 @@
 package co.edu.unal.bog2016699.graduation.algorithm;
 
 import co.edu.unal.bog2016699.graduation.structures.AVLTree;
+import co.edu.unal.bog2016699.graduation.structures.CourseHeap;
 import co.edu.unal.bog2016699.graduation.structures.DynamicArray;
 import co.edu.unal.bog2016699.graduation.structures.HashCourse;
 import co.edu.unal.bog2016699.graduation.structures.HashHeapPlan;
@@ -169,7 +170,7 @@ public class Planner {
 	/** un heap por cantidad de créditos, con las materias disponibles */
 	public static DynamicArray<DynamicArray<Course>> planByCredits(Course[] courses, int maxCredits, boolean verbose) {
 		DynamicArray<DynamicArray<Course>> semestres = new DynamicArray<>();
-		AVLTree<HeapPlan> heapsPorCreditos = new AVLTree<>(HeapPlan::getId);
+		AVLTree<CourseHeap<Course>> heapsPorCreditos = new AVLTree<>(CourseHeap::getId);
 		int disponibles = 0;
 		int materiasPlanificadas = 0;
 
@@ -187,9 +188,9 @@ public class Planner {
 
 			while (true) {
 				Course mejorMateria = null;
-				HeapPlan mejorHeap = null;
+				CourseHeap<Course> mejorHeap = null;
 				int limite = maxCredits - creditosUsados;
-				for (HeapPlan heap : heapsPorCreditos) {
+				for (CourseHeap<Course> heap : heapsPorCreditos) {
 					if (heap.getId() > limite)
 						break;
 					if (heap.size() > 0 && (mejorMateria == null || heap.peek().comparePriority(mejorMateria) > 0)) {
@@ -233,10 +234,10 @@ public class Planner {
 		return semestres;
 	}
 
-	private static void agregarDisponible(AVLTree<HeapPlan> heapsPorCreditos, Course materia, boolean verbose) {
-		HeapPlan heap = heapsPorCreditos.maybeFind(materia.getCredits()).orElse(null);
+	private static void agregarDisponible(AVLTree<CourseHeap<Course>> heapsPorCreditos, Course materia, boolean verbose) {
+		CourseHeap<Course> heap = heapsPorCreditos.maybeFind(materia.getCredits()).orElse(null);
 		if (heap == null) {
-			heap = new HeapPlan(verbose, materia.getCredits());
+			heap = new CourseHeap<>(verbose, materia.getCredits());
 			heapsPorCreditos.put(heap);
 		}
 		heap.put(materia);
