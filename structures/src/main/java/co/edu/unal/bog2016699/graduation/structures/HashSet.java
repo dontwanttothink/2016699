@@ -2,10 +2,12 @@ package co.edu.unal.bog2016699.graduation.structures;
 
 import static java.util.Objects.requireNonNull;
 
+import java.util.Iterator;
+import java.util.NoSuchElementException;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.ToIntFunction;
 
-public class HashSet<T> {
+public class HashSet<T> implements Iterable<T> {
 	int a;
 	int b;
 
@@ -115,6 +117,35 @@ public class HashSet<T> {
 			}
 		}
 		return false;
+	}
+
+	@Override
+	public Iterator<T> iterator() {
+		return new Iterator<T>() {
+			private int bucket = 0;
+			private Iterator<T> current = null;
+
+			private void advance() {
+				while ((current == null || !current.hasNext()) && bucket < table.length) {
+					DynamicArray<T> next = table[bucket++];
+					current = next == null ? null : next.iterator();
+				}
+			}
+
+			@Override
+			public boolean hasNext() {
+				advance();
+				return current != null && current.hasNext();
+			}
+
+			@Override
+			public T next() {
+				if (!hasNext()) {
+					throw new NoSuchElementException();
+				}
+				return current.next();
+			}
+		};
 	}
 
 	private void lookingGlass() {
