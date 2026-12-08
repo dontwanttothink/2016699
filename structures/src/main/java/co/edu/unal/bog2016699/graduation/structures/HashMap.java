@@ -130,7 +130,7 @@ public class HashMap<T> {
 			return;
 		}
 
-		IO.println("Estado del HashTable:");
+		IO.println("Estado del HashMap:");
 		for (DynamicArray<Entry<T>> bucket : table) {
 			if (bucket == null) {
 				IO.println("null");
