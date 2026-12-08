@@ -173,7 +173,7 @@ public class Planner {
 			for (HashCourse raiz : plan.getRoots()) {
 				candidatas.put(raiz);
 			}
-			while (candidatas.size() > 0) {
+			while (candidatas.size() > 0 && creditosUsados < maxCredits) {
 				HashCourse materia = candidatas.extractMax();
 				if (creditosUsados + materia.getCredits() <= maxCredits) {
 					semestreActual.add(materia);
