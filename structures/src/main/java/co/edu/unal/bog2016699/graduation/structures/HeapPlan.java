@@ -22,13 +22,15 @@ public class HeapPlan {
 	private final boolean verbose;
 	private DynamicArray<Course> heap;
 	private int size;
+	private int id;
 
 	public HeapPlan() {
-		this(false);
+		this(false, 0);
 	}
 
-	public HeapPlan(boolean verbose) {
+	public HeapPlan(boolean verbose, int id) {
 		this.verbose = verbose;
+		this.id = id;
 		indices = new AVLTree<CourseIndexRecord>(record -> record.course.id, verbose);
 		heap = new DynamicArray<>();
 		size = 0;
@@ -139,13 +141,17 @@ public class HeapPlan {
 		return size;
 	}
 
+	public int getId() {
+		return id;
+	}
+
 	private void lookingGlass() {
 		if (!verbose) {
 			return;
 		}
 
 		StringBuilder sb = new StringBuilder();
-		sb.append("Estado del Heap:\n");
+		sb.append("Estado del Heap " + id + ":\n");
 		for (int i = 0; i < heap.size(); i++) {
 			sb.append(heap.get(i).getId()).append(" ");
 		}

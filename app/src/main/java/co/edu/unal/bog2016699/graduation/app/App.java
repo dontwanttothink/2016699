@@ -23,7 +23,7 @@ public class App {
 			                          Set to 1 for the heap-based planner.
 			                          Set to 2 for the hash-heap planner.
 			                          Set to 3 for the hash-based planner.
-			                          Set to 4 for the hash-based planner with a heap of candidates.
+			                          Set to 4 for the planner with a heap per credit value.
 			    --max-credits <n>     Maximum number of credits per semester. Defaults to 20.
 				--verbose    Output the state of internal data structures.
 			""";
@@ -72,7 +72,7 @@ public class App {
 					case "1" -> heapPlanner(input, verbose, maxCredits);
 					case "2" -> hashHeapPlanner(input, verbose, maxCredits);
 					case "3" -> hashPlanner(input, verbose, maxCredits);
-					case "4" -> hashCandidateHeapPlanner(input, verbose, maxCredits);
+					case "4" -> creditHeapPlanner(input, verbose, maxCredits);
 				}
 			} catch (ImpossiblePlanException e) {
 				System.err.println(e.getMessage());
@@ -114,7 +114,7 @@ public class App {
 
 	static void heapPlanner(String input, boolean verbose, int maxCredits) {
 		Course[] courses = Course.from(input);
-		HeapPlan plan = new HeapPlan(verbose);
+		HeapPlan plan = new HeapPlan(verbose, 0);
 
 		for (Course course : courses) {
 			plan.put(course);
@@ -143,15 +143,9 @@ public class App {
 		printHashSemesters(Planner.planHash(plan, courses.length, maxCredits));
 	}
 
-	static void hashCandidateHeapPlanner(String input, boolean verbose, int maxCredits) {
-		HashCourse[] courses = HashCourse.from(input);
-		HashPlan plan = new HashPlan(verbose);
-		for (HashCourse course : courses) {
-			if (course.isAvailable()) {
-				plan.agregarRaiz(course);
-			}
-		}
-		printHashSemesters(Planner.planHashCandidateHeap(plan, courses.length, maxCredits, verbose));
+	static void creditHeapPlanner(String input, boolean verbose, int maxCredits) {
+		Course[] courses = Course.from(input);
+		printSemesters(Planner.planByCredits(courses, maxCredits, verbose));
 	}
 
 	private static void usage() {

@@ -1,5 +1,6 @@
 package co.edu.unal.bog2016699.graduation.structures;
 
+import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
@@ -33,7 +34,7 @@ class Node<T> {
 	}
 }
 
-public class AVLTree<T> {
+public class AVLTree<T> implements Iterable<T> {
 	private final ToIntFunction<T> keyOf;
 	private final boolean verbose;
 	private Node<T> root = null;
@@ -138,6 +139,38 @@ public class AVLTree<T> {
 			}
 		}
 		return Optional.empty();
+	}
+
+	@Override
+	public Iterator<T> iterator() {
+		return new Iterator<T>() {
+			private final DynamicArray<Node<T>> stack = new DynamicArray<>();
+
+			{
+				pushLeftPath(root);
+			}
+
+			private void pushLeftPath(Node<T> node) {
+				for (Node<T> current = node; current != null; current = current.left) {
+					stack.add(current);
+				}
+			}
+
+			@Override
+			public boolean hasNext() {
+				return !stack.isEmpty();
+			}
+
+			@Override
+			public T next() {
+				if (!hasNext()) {
+					throw new NoSuchElementException();
+				}
+				Node<T> node = stack.remove(stack.size() - 1);
+				pushLeftPath(node.right);
+				return node.value;
+			}
+		};
 	}
 
 	private static <T> void collectPreorder(Node<T> node, Node<T> replaced, Node<T> replacement,
