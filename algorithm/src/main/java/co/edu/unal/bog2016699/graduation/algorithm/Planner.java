@@ -234,7 +234,8 @@ public class Planner {
 		return semestres;
 	}
 
-	private static void agregarDisponible(AVLTree<CourseHeap<Course>> heapsPorCreditos, Course materia, boolean verbose) {
+	private static void agregarDisponible(AVLTree<CourseHeap<Course>> heapsPorCreditos, Course materia,
+			boolean verbose) {
 		CourseHeap<Course> heap = heapsPorCreditos.maybeFind(materia.getCredits()).orElse(null);
 		if (heap == null) {
 			heap = new CourseHeap<>(verbose, materia.getCredits());

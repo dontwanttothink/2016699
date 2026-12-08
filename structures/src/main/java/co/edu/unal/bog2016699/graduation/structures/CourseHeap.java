@@ -30,7 +30,10 @@ public class CourseHeap<C extends PrioritizedCourse<C>> {
 		return id < 0 ? "Estado del Heap:" : "Estado del Heap " + id + ":";
 	}
 
-	/** Se llama cada vez que un curso queda en la posición {@code index} del arreglo. */
+	/**
+	 * Se llama cada vez que un curso queda en la posición {@code index} del
+	 * arreglo.
+	 */
 	protected void moved(C course, int index) {
 	}
 
