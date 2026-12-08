@@ -21,6 +21,9 @@ public class App {
 			Options:
 			    --algorithm <id>      Set to 0 for the list-based planner.
 			                          Set to 1 for the heap-based planner.
+			                          Set to 2 for the hash-heap planner.
+			                          Set to 3 for the hash-based planner.
+			                          Set to 4 for the hash-based planner with a heap of candidates.
 			    --max-credits <n>     Maximum number of credits per semester. Defaults to 20.
 				--verbose    Output the state of internal data structures.
 			""";
@@ -59,15 +62,17 @@ public class App {
 			valid = false;
 		}
 
-		boolean algorithmOk = "0".equals(algorithm) || "1".equals(algorithm);
+		boolean algorithmOk = algorithm != null && algorithm.matches("[0-4]");
 
 		if (valid && algorithmOk) {
 			String input = file.equals("-") ? new String(System.in.readAllBytes()) : Files.readString(Path.of(file));
 			try {
-				if ("0".equals(algorithm)) {
-					listPlanner(input, verbose, maxCredits);
-				} else {
-					heapPlanner(input, verbose, maxCredits);
+				switch (algorithm) {
+					case "0" -> listPlanner(input, verbose, maxCredits);
+					case "1" -> heapPlanner(input, verbose, maxCredits);
+					case "2" -> hashHeapPlanner(input, verbose, maxCredits);
+					case "3" -> hashPlanner(input, verbose, maxCredits);
+					case "4" -> hashCandidateHeapPlanner(input, verbose, maxCredits);
 				}
 			} catch (ImpossiblePlanException e) {
 				System.err.println(e.getMessage());
@@ -84,8 +89,16 @@ public class App {
 		return semester.stream().map(c -> String.valueOf(c.getId())).collect(Collectors.joining(" "));
 	}
 
+	static String hashSemesterToString(DynamicArray<HashCourse> semester) {
+		return semester.stream().map(c -> String.valueOf(c.getId())).collect(Collectors.joining(" "));
+	}
+
 	static void printSemesters(DynamicArray<DynamicArray<Course>> semesters) {
 		System.out.println(semesters.stream().map(App::semesterToString).collect(Collectors.joining("|")));
+	}
+
+	static void printHashSemesters(DynamicArray<DynamicArray<HashCourse>> semesters) {
+		System.out.println(semesters.stream().map(App::hashSemesterToString).collect(Collectors.joining("|")));
 	}
 
 	static void listPlanner(String input, boolean verbose, int maxCredits) {
@@ -107,6 +120,38 @@ public class App {
 			plan.put(course);
 		}
 		printSemesters(Planner.plan(plan, maxCredits));
+	}
+
+	static void hashHeapPlanner(String input, boolean verbose, int maxCredits) {
+		HashCourse[] courses = HashCourse.from(input);
+		HashHeapPlan plan = new HashHeapPlan(verbose);
+
+		for (HashCourse course : courses) {
+			plan.put(course);
+		}
+		printHashSemesters(Planner.plan(plan, maxCredits));
+	}
+
+	static void hashPlanner(String input, boolean verbose, int maxCredits) {
+		HashCourse[] courses = HashCourse.from(input);
+		HashPlan plan = new HashPlan(verbose);
+		for (HashCourse course : courses) {
+			if (course.isAvailable()) {
+				plan.agregarRaiz(course);
+			}
+		}
+		printHashSemesters(Planner.planHash(plan, courses.length, maxCredits));
+	}
+
+	static void hashCandidateHeapPlanner(String input, boolean verbose, int maxCredits) {
+		HashCourse[] courses = HashCourse.from(input);
+		HashPlan plan = new HashPlan(verbose);
+		for (HashCourse course : courses) {
+			if (course.isAvailable()) {
+				plan.agregarRaiz(course);
+			}
+		}
+		printHashSemesters(Planner.planHashCandidateHeap(plan, courses.length, maxCredits));
 	}
 
 	private static void usage() {
