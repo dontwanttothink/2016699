@@ -168,7 +168,7 @@ public class Planner {
 	}
 
 	/** un heap por cantidad de créditos, con las materias disponibles */
-	public static DynamicArray<DynamicArray<Course>> planByCredits(Course[] courses, int maxCredits, boolean verbose) {
+	public static DynamicArray<DynamicArray<Course>> planByCredits(DynamicArray<Course> courses, int maxCredits, boolean verbose) {
 		DynamicArray<DynamicArray<Course>> semestres = new DynamicArray<>();
 		AVLTree<CourseHeap<Course>> heapsPorCreditos = new AVLTree<>(CourseHeap::getId);
 		int disponibles = 0;
