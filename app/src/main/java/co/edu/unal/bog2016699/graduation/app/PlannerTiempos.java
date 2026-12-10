@@ -205,7 +205,9 @@ public class PlannerTiempos {
 	private static HashPlan construirHashPlan(DynamicArray<HashCourse> materias) {
 		HashPlan plan = new HashPlan();
 		for (HashCourse materia : materias) {
-			plan.agregarRaiz(materia);
+			if (materia.isAvailable()) {
+				plan.agregarRaiz(materia);
+			}
 		}
 		return plan;
 	}
