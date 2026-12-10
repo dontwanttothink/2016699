@@ -56,7 +56,7 @@ def graficar_tiempos(escala, archivo, titulo, planificadores):
 graficar_tiempos('log', 'rendimiento_tiempos.png', 'Comparación de Rendimiento de Planificadores',
                  list(ESTILOS))
 graficar_tiempos('linear', 'rendimiento_tiempos_lineal.png',
-                 'Comparación de Rendimiento (escala lineal, ListPlan y HeapCredits)',
+                 'Comparación de Rendimiento',
                  ['ListPlan', 'HeapCredits'])
 
 plt.figure(figsize=(10, 4))
