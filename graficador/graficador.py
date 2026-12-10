@@ -24,24 +24,40 @@ df = pd.read_csv(BASE_DIR / 'PlanificadorTiempos.csv')
 print("Datos del CSV:")
 print(df)
 
-plt.figure(figsize=(10, 6))
+ESTILOS = {
+    'ListPlan': ('ListPlan_mediana_ns', 'o', '-', 'crimson'),
+    'HeapPlan': ('HeapPlan_mediana_ns', 's', '--', 'dodgerblue'),
+    'HashHeapPlan': ('HashHeapPlan_mediana_ns', '^', '-.', 'seagreen'),
+    'HashPlan': ('HashPlan_mediana_ns', 'D', ':', 'darkorange'),
+    'HeapCredits': ('HeapCredits_mediana_ns', 'v', '-', 'purple'),
+}
 
-plt.plot(df['Tamano'], df['ListPlan_mediana_ns'], marker='o', linestyle='-', label='ListPlan (mediana, ns)', color='crimson')
-plt.plot(df['Tamano'], df['HeapPlan_mediana_ns'], marker='s', linestyle='--', label='HeapPlan (mediana, ns)', color='dodgerblue')
-plt.plot(df['Tamano'], df['HashHeapPlan_mediana_ns'], marker='^', linestyle='-.', label='HashHeapPlan (mediana, ns)', color='seagreen')
-plt.plot(df['Tamano'], df['HashPlan_mediana_ns'], marker='D', linestyle=':', label='HashPlan (mediana, ns)', color='darkorange')
-plt.plot(df['Tamano'], df['HeapCredits_mediana_ns'], marker='v', linestyle='-', label='HeapCredits (mediana, ns)', color='purple')
 
-plt.xlabel('Número de Materias (n)', fontsize=12)
-plt.ylabel('Tiempo Mediano (nanosegundos)', fontsize=12)
-plt.title('Comparación de Rendimiento de Planificadores', fontsize=14, fontweight='bold')
-plt.legend(fontsize=11)
-plt.grid(True, which="both", ls="--", alpha=0.5)
+def graficar_tiempos(escala, archivo, titulo, planificadores):
+    plt.figure(figsize=(10, 6))
 
-plt.yscale('log')
+    for nombre in planificadores:
+        columna, marcador, estilo, color = ESTILOS[nombre]
+        plt.plot(df['Tamano'], df[columna], marker=marcador, linestyle=estilo,
+                 label=f'{nombre} (mediana, ns)', color=color)
 
-plt.savefig(BASE_DIR / 'rendimiento_tiempos.png', dpi=300, bbox_inches='tight')
-plt.show()
+    plt.xlabel('Número de Materias (n)', fontsize=12)
+    plt.ylabel('Tiempo Mediano (nanosegundos)', fontsize=12)
+    plt.title(titulo, fontsize=14, fontweight='bold')
+    plt.legend(fontsize=11)
+    plt.grid(True, which="both", ls="--", alpha=0.5)
+
+    plt.yscale(escala)
+
+    plt.savefig(BASE_DIR / archivo, dpi=300, bbox_inches='tight')
+    plt.show()
+
+
+graficar_tiempos('log', 'rendimiento_tiempos.png', 'Comparación de Rendimiento de Planificadores',
+                 list(ESTILOS))
+graficar_tiempos('linear', 'rendimiento_tiempos_lineal.png',
+                 'Comparación de Rendimiento (escala lineal, ListPlan y HeapCredits)',
+                 ['ListPlan', 'HeapCredits'])
 
 plt.figure(figsize=(10, 4))
 plt.plot(df['Tamano'], df['ListPlanSemestres'], marker='o', label='Semestres ListPlan', color='crimson')
