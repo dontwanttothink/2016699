@@ -3,6 +3,7 @@ package co.edu.unal.bog2016699.graduation.app;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -19,7 +20,7 @@ import co.edu.unal.bog2016699.graduation.structures.HashPlan;
 
 public class PlannerTiempos {
 	public static void main(String[] args) throws IOException {
-		final int[] TAMAÑOS = { 10, 50, 100, 500, 1_000, 5_000 };
+		final int[] TAMAÑOS = { 10, 50, 100, 500, 1_000, 5_000, 7_000 };
 		final int WARMUP_ITERATIONS = 5;
 		final int INTENTOS = 20;
 		final int CREDITOS_MAX = 20;
@@ -45,11 +46,11 @@ public class PlannerTiempos {
 				Planner.planByCredits(generarMaterias(n, new Random(seed)), CREDITOS_MAX, false);
 			}
 
-			long totalNanosList = 0;
-			long totalNanosHeap = 0;
-			long totalNanosHashHeapPlan = 0;
-			long totalNanosHashPlan = 0;
-			long totalNanosHeapCredits = 0;
+			long[] tiemposList = new long[INTENTOS];
+			long[] tiemposHeap = new long[INTENTOS];
+			long[] tiemposHashHeapPlan = new long[INTENTOS];
+			long[] tiemposHashPlan = new long[INTENTOS];
+			long[] tiemposHeapCredits = new long[INTENTOS];
 			int semestresPromedioList = 0;
 			int semestresPromedioHeap = 0;
 			int semestresPromedioHashHeapPlan = 0;
@@ -69,7 +70,7 @@ public class PlannerTiempos {
 				long inicio = System.nanoTime();
 				semestresPromedioList += Planner.plan(listPlan, n, CREDITOS_MAX).size();
 				long fin = System.nanoTime();
-				totalNanosList += (fin - inicio);
+				tiemposList[rep] = fin - inicio;
 
 				// ----- HeapPlan -----
 				HeapPlan heapPlan = construirHeapPlan(generarMaterias(n, new Random(seed)));
@@ -78,7 +79,7 @@ public class PlannerTiempos {
 				inicio = System.nanoTime();
 				semestresPromedioHeap += Planner.plan(heapPlan, CREDITOS_MAX).size();
 				fin = System.nanoTime();
-				totalNanosHeap += (fin - inicio);
+				tiemposHeap[rep] = fin - inicio;
 
 				// ----- HashHeapPlan -----
 				HashHeapPlan HashHeapPlan = construirHashHeapPlan(generarHashMaterias(n, new Random(seed)));
@@ -87,7 +88,7 @@ public class PlannerTiempos {
 				inicio = System.nanoTime();
 				semestresPromedioHashHeapPlan += Planner.plan(HashHeapPlan, CREDITOS_MAX).size();
 				fin = System.nanoTime();
-				totalNanosHashHeapPlan += (fin - inicio);
+				tiemposHashHeapPlan[rep] = fin - inicio;
 
 				// ----- HashPlan -----
 				DynamicArray<HashCourse> materiasHashPlan = generarHashMaterias(n, new Random(seed));
@@ -97,7 +98,7 @@ public class PlannerTiempos {
 				inicio = System.nanoTime();
 				semestresPromedioHashPlan += Planner.planHash(HashPlan, materiasHashPlan.size(), CREDITOS_MAX).size();
 				fin = System.nanoTime();
-				totalNanosHashPlan += (fin - inicio);
+				tiemposHashPlan[rep] = fin - inicio;
 
 				// ----- HeapCredits -----
 				Course[] materiasHeapCredits = generarMaterias(n, new Random(seed));
@@ -106,15 +107,15 @@ public class PlannerTiempos {
 				inicio = System.nanoTime();
 				semestresPromedioHeapCredits += Planner.planByCredits(materiasHeapCredits, CREDITOS_MAX, false).size();
 				fin = System.nanoTime();
-				totalNanosHeapCredits += (fin - inicio);
+				tiemposHeapCredits[rep] = fin - inicio;
 			}
 
 			Map<String, Double> promedios = new LinkedHashMap<>();
-			promedios.put("ListPlan", totalNanosList / (double) INTENTOS);
-			promedios.put("HeapPlan", totalNanosHeap / (double) INTENTOS);
-			promedios.put("HashHeapPlan", totalNanosHashHeapPlan / (double) INTENTOS);
-			promedios.put("HashPlan", totalNanosHashPlan / (double) INTENTOS);
-			promedios.put("HeapCredits", totalNanosHeapCredits / (double) INTENTOS);
+			promedios.put("ListPlan", mediana(tiemposList));
+			promedios.put("HeapPlan", mediana(tiemposHeap));
+			promedios.put("HashHeapPlan", mediana(tiemposHashHeapPlan));
+			promedios.put("HashPlan", mediana(tiemposHashPlan));
+			promedios.put("HeapCredits", mediana(tiemposHeapCredits));
 			promedios.put("ListPlanSemestres", semestresPromedioList / (double) INTENTOS);
 			promedios.put("HeapPlanSemestres", semestresPromedioHeap / (double) INTENTOS);
 			promedios.put("HashHeapPlanSemestres", semestresPromedioHashHeapPlan / (double) INTENTOS);
@@ -124,6 +125,13 @@ public class PlannerTiempos {
 		}
 
 		guardarCSV("PlanificadorTiempos.csv", resultados);
+	}
+
+	private static double mediana(long[] valores) {
+		long[] copia = valores.clone();
+		Arrays.sort(copia);
+		int m = copia.length / 2;
+		return copia.length % 2 == 1 ? copia[m] : (copia[m - 1] + copia[m]) / 2.0;
 	}
 
 	private static Course[] generarMaterias(int n, Random rand) {
@@ -215,7 +223,7 @@ public class PlannerTiempos {
 	private static void guardarCSV(String ruta, Map<Integer, Map<String, Double>> resultados) throws IOException {
 		try (PrintWriter csv = new PrintWriter(new FileWriter(ruta))) {
 			csv.println(
-					"Tamano,ListPlan_ns,HeapPlan_ns,HashHeapPlan_ns,HashPlan_ns,HeapCredits_ns,ListPlanSemestres,HeapPlanSemestres,HashHeapPlanSemestres,HashPlanSemestres,HeapCreditsSemestres");
+					"Tamano,ListPlan_mediana_ns,HeapPlan_mediana_ns,HashHeapPlan_mediana_ns,HashPlan_mediana_ns,HeapCredits_mediana_ns,ListPlanSemestres,HeapPlanSemestres,HashHeapPlanSemestres,HashPlanSemestres,HeapCreditsSemestres");
 			for (var fila : resultados.entrySet()) {
 				int n = fila.getKey();
 				double tList = fila.getValue().get("ListPlan");
