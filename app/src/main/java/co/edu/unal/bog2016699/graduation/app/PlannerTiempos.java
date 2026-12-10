@@ -37,7 +37,7 @@ public class PlannerTiempos {
 				Planner.plan(planListWarmup, n, CREDITOS_MAX);
 				HeapPlan planHeapWarmup = construirHeapPlan(generarMaterias(n, new Random(seed)));
 				Planner.plan(planHeapWarmup, CREDITOS_MAX);
-				HashHeapPlan planHashHeapPlanWarmup = construirHeapPlan(generarHashMaterias(n, new Random(seed)));
+				HashHeapPlan planHashHeapPlanWarmup = construirHashHeapPlan(generarHashMaterias(n, new Random(seed)));
 				Planner.plan(planHashHeapPlanWarmup, CREDITOS_MAX);
 				DynamicArray<HashCourse> materiasHashPlan = generarHashMaterias(n, new Random(seed));
 				HashPlan planHashWarmup = construirHashPlan(materiasHashPlan);
@@ -100,10 +100,10 @@ public class PlannerTiempos {
 				totalNanosHashPlan += (fin - inicio);
 
 				// ----- HeapCredits -----
-				DynamicArray<Course> materiasHeapCredits = generarHashMaterias(n, new Random(seed));
+				Course[] materiasHeapCredits = generarMaterias(n, new Random(seed));
 
 				inicio = System.nanoTime();
-				semestresPromedioHeapCredits += Planner.planByCredits(materiasHeapCredits, CREDITOS_MAX, true);
+				semestresPromedioHeapCredits += Planner.planByCredits(materiasHeapCredits, CREDITOS_MAX, true).size();
 				fin = System.nanoTime();
 				totalNanosHeapCredits += (fin - inicio);
 			}
@@ -118,28 +118,28 @@ public class PlannerTiempos {
 			promedios.put("HeapPlanSemestres", semestresPromedioHeap / (double) INTENTOS);
 			promedios.put("HashHeapPlanSemestres", semestresPromedioHashHeapPlan / (double) INTENTOS);
 			promedios.put("HashPlanSemestres", semestresPromedioHashPlan / (double) INTENTOS);
-			promedios.put("HeapCredits", semestresPromedioHeapCredits / (double) INTENTOS);
+			promedios.put("HeapCreditsSemestres", semestresPromedioHeapCredits / (double) INTENTOS);
 			resultados.put(n, promedios);
 		}
 
 		guardarCSV("PlanificadorTiempos.csv", resultados);
 	}
 
-	private static DynamicArray<Course> generarMaterias(int n, Random rand) {
-		DynamicArray<Course> materias = new DynamicArray<>();
+	private static Course[] generarMaterias(int n, Random rand) {
+		Course[] materias = new Course[n];
 		for (int i = 0; i < n; i++) {
 			int creditos = 2 + rand.nextInt(4);
-			materias.add(new Course(i, "" + i, creditos));
+			materias[i] = new Course(i, "" + i, creditos);
 		}
 
 		for (int i = 0; i < n; i++) {
-			Course actual = materias.get(i);
+			Course actual = materias[i];
 			int numPrerrequisitos = rand.nextInt(3);
 
 			for (int j = 0; j < numPrerrequisitos; j++) {
 				if (i > 0) {
 					int idxPadre = rand.nextInt(i);
-					Course padre = materias.get(idxPadre);
+					Course padre = materias[idxPadre];
 					if (!actual.getPrerequisites().contains(padre)) {
 						actual.getPrerequisites().add(padre);
 						padre.getDependents().add(actual);
@@ -165,9 +165,9 @@ public class PlannerTiempos {
 				if (i > 0) {
 					int idxPadre = rand.nextInt(i);
 					HashCourse padre = materias.get(idxPadre);
-					if (!actual.getPrerequisites().contains(padre)) {
-						actual.getPrerequisites().add(padre);
-						padre.getDependents().add(actual);
+					if (!actual.getPrerequisites().exists(padre)) {
+						actual.getPrerequisites().insert(padre);
+						padre.getDependents().insert(actual);
 					}
 				}
 			}
@@ -175,7 +175,7 @@ public class PlannerTiempos {
 		return materias;
 	}
 
-	private static ListPlan construirListPlan(DynamicArray<Course> materias) {
+	private static ListPlan construirListPlan(Course[] materias) {
 		ListPlan plan = new ListPlan();
 		for (Course materia : materias) {
 			if (materia.isAvailable()) {
@@ -185,7 +185,7 @@ public class PlannerTiempos {
 		return plan;
 	}
 
-	private static HeapPlan construirHeapPlan(DynamicArray<Course> materias) {
+	private static HeapPlan construirHeapPlan(Course[] materias) {
 		HeapPlan plan = new HeapPlan();
 		for (Course materia : materias) {
 			plan.put(materia);
@@ -226,7 +226,8 @@ public class PlannerTiempos {
 				double semestresHashPlan = fila.getValue().get("HashPlanSemestres");
 				double semestresHeapCredits = fila.getValue().get("HeapCreditsSemestres");
 
-				csv.println(String.format(Locale.US, "%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f", n, tList, tHeap, tHashHeapPlan, tHashPlan, tHeapCredits,
+				csv.println(String.format(Locale.US, "%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f", n, tList,
+						tHeap, tHashHeapPlan, tHashPlan, tHeapCredits,
 						semestresList, semestresHeap, semestresHashHeapPlan, semestresHashPlan, semestresHeapCredits));
 			}
 		}
