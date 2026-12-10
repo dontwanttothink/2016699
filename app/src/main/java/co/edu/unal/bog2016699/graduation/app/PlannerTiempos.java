@@ -42,7 +42,7 @@ public class PlannerTiempos {
 				DynamicArray<HashCourse> materiasHashPlan = generarHashMaterias(n, new Random(seed));
 				HashPlan planHashWarmup = construirHashPlan(materiasHashPlan);
 				Planner.planHash(planHashWarmup, materiasHashPlan.size(), CREDITOS_MAX);
-				Planner.planByCredits(generarMaterias(n, new Random(seed)), CREDITOS_MAX, true);
+				Planner.planByCredits(generarMaterias(n, new Random(seed)), CREDITOS_MAX, false);
 			}
 
 			long totalNanosList = 0;
