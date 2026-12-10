@@ -57,7 +57,7 @@ public class PlannerTiempos {
 			int semestresPromedioHeapCredits = 0;
 
 			for (int rep = 0; rep < INTENTOS; rep++) {
-				// Es necesario generar las materias dos veces porque los métodos de
+				// Es necesario generar las materias varias veces porque los métodos de
 				// planificación destruyen las estructuras :p
 
 				long seed = rand.nextLong();
