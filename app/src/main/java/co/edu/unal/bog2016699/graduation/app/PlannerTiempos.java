@@ -124,7 +124,7 @@ public class PlannerTiempos {
 			resultados.put(n, promedios);
 		}
 
-		guardarCSV("PlanificadorTiempos.csv", resultados);
+		guardarCSV("graficador/PlanificadorTiempos.csv", resultados);
 	}
 
 	private static double mediana(long[] valores) {
