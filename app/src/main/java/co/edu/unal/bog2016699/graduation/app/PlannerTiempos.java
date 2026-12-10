@@ -103,7 +103,7 @@ public class PlannerTiempos {
 				Course[] materiasHeapCredits = generarMaterias(n, new Random(seed));
 
 				inicio = System.nanoTime();
-				semestresPromedioHeapCredits += Planner.planByCredits(materiasHeapCredits, CREDITOS_MAX, true).size();
+				semestresPromedioHeapCredits += Planner.planByCredits(materiasHeapCredits, CREDITOS_MAX, false).size();
 				fin = System.nanoTime();
 				totalNanosHeapCredits += (fin - inicio);
 			}
